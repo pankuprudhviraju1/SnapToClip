@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+case "${1:-}" in
+    "") architectures=("$(uname -m)") ;;
+    --universal) architectures=(arm64 x86_64) ;;
+    *) echo "Usage: ./build.sh [--universal]" >&2; exit 2 ;;
+esac
 bundle_id=local.snaptoclip.app
 keychain="$HOME/Library/Keychains/login.keychain-db"
 pin="$HOME/Library/Application Support/SnapToClip/signing-identity.txt"
@@ -25,14 +30,24 @@ app="$stage/SnapToClip.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$stage/AppIcon.iconset"
 export CLANG_MODULE_CACHE_PATH="${TMPDIR:-/tmp}/SnapToClipModules"
 cp Resources/Info.plist "$app/Contents/"
-xcrun swiftc -swift-version 6 -target "$(uname -m)-apple-macosx13.0" -O \
-    Sources/*.swift -o "$app/Contents/MacOS/SnapToClip"
+minimum=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+executable="$app/Contents/MacOS/SnapToClip"
+for architecture in "${architectures[@]}"; do
+    mkdir "$stage/$architecture"
+    xcrun swiftc -swift-version 6 -target "$architecture-apple-macosx$minimum" -O \
+        -file-prefix-map "$PWD=." Sources/*.swift -o "$stage/$architecture/SnapToClip"
+done
+if [[ "${#architectures[@]}" -eq 2 ]]; then
+    xcrun lipo -create "$stage/arm64/SnapToClip" "$stage/x86_64/SnapToClip" -output "$executable"
+else
+    mv "$stage/${architectures[0]}/SnapToClip" "$executable"
+fi
 xcrun swift -swift-version 6 Resources/Icons.swift "$stage"
 iconutil -c icns "$stage/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
-/usr/bin/codesign --force --sign "$identity" --keychain "$keychain" --timestamp=none "$app"
+/usr/bin/codesign --force --sign "$identity" --keychain "$keychain" --options runtime --timestamp=none "$app"
 requirement="identifier \"$bundle_id\" and certificate leaf = H\"$(tr 'A-F' 'a-f' <<< "$identity")\""
-/usr/bin/codesign --verify --deep --strict -R="$requirement" "$app"
+/usr/bin/codesign --verify --all-architectures --deep --strict -R="$requirement" "$app"
 if [[ "$(/usr/bin/codesign -d -r- "$app" 2>/dev/null)" != "designated => $requirement" ]]; then
     echo "SnapToClip's designated requirement changed. Stopping before publishing." >&2
     exit 1

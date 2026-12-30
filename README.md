@@ -2,11 +2,23 @@
 
 Capture a screenshot from the macOS menu bar and paste it straight into a chat. Click the floating preview if you want to sketch on it first. SnapToClip leaves your desktop free of screenshot files.
 
+## [↓ Download SnapToClip for Mac (.dmg)](https://github.com/pankuprudhviraju1/SnapToClip/releases/latest/download/SnapToClip.dmg)
+
+**macOS 13 or later · Apple silicon and Intel** · [Release notes and checksum](https://github.com/pankuprudhviraju1/SnapToClip/releases/latest)
+
+1. Open **SnapToClip.dmg** and drag **SnapToClip** into the **Applications** folder beside it.
+2. Eject the disk image. Open **SnapToClip** from Applications. Look for the camera in the menu bar.
+3. Click the camera and allow screen capture when macOS asks. Choose **Quit & Reopen** if prompted.
+
+**First launch** — This release is self-signed and has no Apple notarization. If macOS says it can’t verify the developer, review [Apple’s guidance](https://support.apple.com/en-us/102445). Only if you trust this download, go to **System Settings → Privacy & Security** after trying to open it and choose **Open Anyway** for SnapToClip. If macOS reports malware or damage, stop.
+
+To update, quit SnapToClip from the camera’s right-click menu and drag the new app into the same folder. Choose **Replace** and reopen it.
+
 ## Capture and edit
 
 1. Click the camera in the menu bar. Drag to select an area, press **Space** to choose a window, or press **Esc** to cancel.
-2. When the checkmark appears, press **⌘V** in any app that accepts pasted images.
-3. To annotate before pasting, click the bottom-right preview and draw. Choose **Copy & Close**, then paste the edited image.
+2. When the checkmark appears, press **⌘V** in any app that accepts pasted images, or click the bottom-right preview to edit first.
+3. After editing, choose **Copy & Close** and paste the edited image with **⌘V**.
 
 The preview fades after six seconds. Hover to keep it visible, or dismiss it with **×** or a right-click. Dismissing the thumbnail leaves the clipboard alone.
 
@@ -15,21 +27,6 @@ Click the thumbnail to open **Edit Screenshot**. Draw with the pen or highlighte
 **Copy & Close** replaces the clipboard with your edited PNG at the original pixel dimensions. **Cancel** or **Esc** closes the editor without changing the clipboard.
 
 Hold **⌘** and drag the camera to reposition it. Right-click for **Open at Login** or **Quit SnapToClip**. Opening at login is optional.
-
-## Build and install
-
-SnapToClip targets macOS 13 or later. Building requires Swift 6 and the macOS Command Line Tools. The build targets the Mac you run it on.
-
-```sh
-git clone https://github.com/pankuprudhviraju1/SnapToClip.git
-cd SnapToClip
-./setup-signing.sh  # First build on a new Mac only
-./build.sh
-```
-
-The setup script creates a 10-year, self-signed code signing certificate and imports its private key as non-exportable into your login Keychain. It saves the public fingerprint in `~/Library/Application Support/SnapToClip/signing-identity.txt`. It makes no changes to system trust or privacy settings. Each Mac uses its own signing identity.
-
-Copy `build/SnapToClip.app` to your home folder’s `Applications` folder and open it there. Allow screen capture when macOS asks. Right-click the camera and choose **Open at Login** to start SnapToClip automatically.
 
 ## Privacy
 
@@ -47,9 +44,29 @@ If macOS requests screen capture access, follow its prompt for SnapToClip. If an
 
 If you previously used an ad hoc build, the first update signed with the new local key may need one fresh approval. Subsequent builds use the same app ID and certificate so macOS can recognize them. macOS controls whether it asks for confirmation again.
 
-If the new app says “Screenshots are not allowed” while its switch is already on, macOS may still have the old identity. In **Screen & System Audio Recording**, select only the SnapToClip row in the screen recording list and click **−**. Click **+** and choose the current app in `~/Applications/SnapToClip.app`. Confirm its switch is on, choose **Quit & Reopen** if prompted, then try a small capture. Skip this if screenshots work.
+If the new app says “Screenshots are not allowed” while its switch is already on, macOS may still have the old identity. In **Screen & System Audio Recording**, select only the SnapToClip row in the screen recording list and click **−**. Click **+** and choose the current app in Applications. Confirm its switch is on, choose **Quit & Reopen** if prompted, then try a small capture. Skip this if screenshots work.
 
-## Updates and tests
+## Uninstall
+
+Turn off **Open at Login** if enabled, quit from the camera’s right-click menu and move the installed app to the Trash.
+
+<details>
+<summary><strong>For developers · Build, test and package from source</strong></summary>
+
+### Local build
+
+Building requires Swift 6 and the macOS Command Line Tools. The default build targets the Mac you run it on.
+
+```sh
+git clone https://github.com/pankuprudhviraju1/SnapToClip.git
+cd SnapToClip
+./setup-signing.sh  # First build on a new Mac only
+./build.sh
+```
+
+The setup script creates a 10-year, self-signed code signing certificate and imports its private key as non-exportable into your login Keychain. It saves the public fingerprint in `~/Library/Application Support/SnapToClip/signing-identity.txt`. It makes no changes to system trust or privacy settings. Each Mac that builds from source uses its own signing identity. People who install the DMG can skip this step.
+
+### Updates and tests
 
 Keep the original **SnapToClip Local Code Signing** identity in your login Keychain. The build checks the bundle ID `local.snaptoclip.app`, the certificate fingerprint and the resulting [designated requirement](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements). A missing key or a failed signature check stops the build.
 
@@ -67,6 +84,17 @@ To install a tested update, quit the running app, replace `~/Applications/SnapTo
 
 If only the fingerprint file is missing, restore the original fingerprint from the certificate in Keychain Access after checking it against the last certificate-signed build. Creating a new key changes the identity and can require new screen access approval.
 
-## Uninstall
+### Package a universal disk image
 
-Turn off **Open at Login** if enabled, quit from the camera’s right-click menu and move the installed app to the Trash.
+Use Python 3 to install the packaging tools in an isolated environment.
+
+```sh
+python3 -m venv build/dmg-tools
+build/dmg-tools/bin/python -m pip install dmgbuild==1.6.7
+./build.sh --universal
+./package.sh
+```
+
+The packaging script checks both architectures, mounts the image read-only, verifies a copy of the app and writes `build/SnapToClip.dmg` and `build/SnapToClip.dmg.sha256`.
+
+</details>
