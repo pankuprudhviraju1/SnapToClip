@@ -98,3 +98,7 @@ build/dmg-tools/bin/python -m pip install dmgbuild==1.6.7
 The packaging script checks both architectures, mounts the image read-only, verifies a copy of the app and writes `build/SnapToClip.dmg` and `build/SnapToClip.dmg.sha256`.
 
 </details>
+
+## License
+
+SnapToClip is available under the [MIT License](LICENSE).
