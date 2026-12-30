@@ -1,0 +1,22 @@
+# Generated apps, tests and archives
+/build/
+/.build/
+/DerivedData/
+*.app/
+*.dSYM/
+*.zip
+*.dmg
+
+# Local signing material and settings
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.keychain
+*.keychain-db
+signing-identity.txt
+.env
+.env.*
+.DS_Store
+xcuserdata/
