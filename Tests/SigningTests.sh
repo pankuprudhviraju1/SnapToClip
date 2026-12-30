@@ -6,7 +6,7 @@ first=build/SnapToClip.app
 work=$(mktemp -d build/.UpdateTest.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
 second="$work/build/SnapToClip.app"
-cp -R build.sh Resources Sources "$work/"
+cp -R build.sh LICENSE Resources Sources "$work/"
 version=$(plutil -extract CFBundleVersion raw Resources/Info.plist)
 plutil -replace CFBundleVersion -string "$version.1" "$work/Resources/Info.plist"
 
@@ -30,6 +30,7 @@ new_hash=$(code_hash "$second")
 rule=$(requirement "$first")
 [[ -n "$rule" && "$rule" == "$(requirement "$second")" ]]
 for app in "$first" "$second"; do
+    cmp LICENSE "$app/Contents/Resources/LICENSE.txt"
     /usr/bin/codesign --verify --deep --strict -R="$rule" "$app"
 done
 

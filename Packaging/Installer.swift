@@ -2,7 +2,7 @@ import AppKit
 
 // Finder draws the draggable icons over this background. Use the same logical
 // coordinates for the standard and Retina representations.
-let size = NSSize(width: 600, height: 344)
+let size = NSSize(width: 600, height: 400)
 let bounds = NSRect(origin: .zero, size: size)
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 
@@ -49,7 +49,7 @@ func render(scale: Int) throws {
         }
     }
     let arrow = NSBezierPath()
-    let mid = size.height - 206
+    let mid = size.height - 190
     arrow.move(to: NSPoint(x: 265, y: mid))
     arrow.line(to: NSPoint(x: 335, y: mid))
     arrow.move(to: NSPoint(x: 318, y: mid + 17))

@@ -13,6 +13,7 @@ pin=$(cat "$HOME/Library/Application Support/SnapToClip/signing-identity.txt")
 rule="identifier \"local.snaptoclip.app\" and certificate leaf = H\"$pin\""
 verify_app() {
     cmp Resources/Info.plist "$1/Contents/Info.plist"
+    cmp LICENSE "$1/Contents/Resources/LICENSE.txt"
     case "$(xcrun lipo -archs "$1/Contents/MacOS/SnapToClip")" in
         "arm64 x86_64"|"x86_64 arm64") ;;
         *) echo "Expected a universal app. Run ./build.sh --universal first." >&2; exit 1 ;;
@@ -41,6 +42,7 @@ hdiutil attach -readonly -nobrowse -mountpoint "$mount" -quiet "$image"
 mounted=yes
 [[ "$(readlink "$mount/Applications")" == /Applications ]]
 [[ -s "$mount/.DS_Store" && -s "$mount/.background.tiff" ]]
+cmp LICENSE "$mount/MIT License.txt"
 verify_app "$mount/SnapToClip.app"
 ditto "$mount/SnapToClip.app" "$stage/SnapToClip.app"
 hdiutil detach "$mount" -quiet

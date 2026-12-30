@@ -30,6 +30,9 @@ app="$stage/SnapToClip.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$stage/AppIcon.iconset"
 export CLANG_MODULE_CACHE_PATH="${TMPDIR:-/tmp}/SnapToClipModules"
 cp Resources/Info.plist "$app/Contents/"
+# Keep the repository notice with the installed app and seal it in the signature.
+[[ -s LICENSE ]] || { echo "Missing or empty LICENSE" >&2; exit 1; }
+cp LICENSE "$app/Contents/Resources/LICENSE.txt"
 minimum=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
 executable="$app/Contents/MacOS/SnapToClip"
 for architecture in "${architectures[@]}"; do

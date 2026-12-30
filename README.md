@@ -101,4 +101,4 @@ The packaging script checks both architectures, mounts the image read-only, veri
 
 ## License
 
-SnapToClip is available under the [MIT License](LICENSE).
+SnapToClip is available under the [MIT License](LICENSE). Starting with version 1.1.1, open **MIT License.txt** in the disk image to read the full notice. The app also keeps a copy after installation. In Finder, right-click SnapToClip, choose **Show Package Contents**, then open `Contents/Resources/LICENSE.txt`.
